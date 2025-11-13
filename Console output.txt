@@ -1,0 +1,239 @@
+Started by user Ibnul Mansib
+Obtained Jenkinsfile from git https://github.com/Mansib-eng/ci-cd-demo.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/ci-cd-demo-pipeline
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/ci-cd-demo-pipeline/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/Mansib-eng/ci-cd-demo.git # timeout=10
+Fetching upstream changes from https://github.com/Mansib-eng/ci-cd-demo.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/Mansib-eng/ci-cd-demo.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision c349ee398c76c4946c2684c04143f9e05bfdab0d (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f c349ee398c76c4946c2684c04143f9e05bfdab0d # timeout=10
+Commit message: "first commit"
+ > git rev-list --no-walk c349ee398c76c4946c2684c04143f9e05bfdab0d # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/ci-cd-demo-pipeline/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/Mansib-eng/ci-cd-demo.git # timeout=10
+Fetching upstream changes from https://github.com/Mansib-eng/ci-cd-demo.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/Mansib-eng/ci-cd-demo.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision c349ee398c76c4946c2684c04143f9e05bfdab0d (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f c349ee398c76c4946c2684c04143f9e05bfdab0d # timeout=10
+Commit message: "first commit"
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build Docker Image)
+[Pipeline] sh
++ docker build -t ci-cd-demo:latest .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 500B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim
+#2 DONE 2.7s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 306B 0.0s done
+#4 DONE 0.0s
+
+#5 [1/7] FROM docker.io/library/python:3.11-slim@sha256:e4676722fba839e2e5cdb844a52262b43e90e56dbd55b7ad953ee3615ad7534f
+#5 resolve docker.io/library/python:3.11-slim@sha256:e4676722fba839e2e5cdb844a52262b43e90e56dbd55b7ad953ee3615ad7534f 0.1s done
+#5 DONE 0.1s
+
+#6 [4/7] COPY requirements.txt .
+#6 CACHED
+
+#7 [5/7] RUN pip install --no-cache-dir -r requirements.txt
+#7 CACHED
+
+#8 [6/7] COPY app app
+#8 CACHED
+
+#9 [2/7] RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+#9 CACHED
+
+#10 [3/7] WORKDIR /app
+#10 CACHED
+
+#11 [7/7] COPY tests tests
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers 0.0s done
+#12 exporting manifest sha256:243a81275f5fd76a2d77d295be0dd3fe2ab026232e2d19f4da0439243c712515 0.0s done
+#12 exporting config sha256:336340da3fb55a9f298c231b6c23fcd87684473a935f47bb2fc5c8e3ed2a5e5f 0.0s done
+#12 exporting attestation manifest sha256:a3f7f4612bd9a7ffa4f739fe78932bdf3eab7b403ad00dc3fe8a390d5157206d 0.0s done
+#12 exporting manifest list sha256:3dbfc25ef3e6f7988b237ded9f304f30374cb80ae9b0afc48b2a10245f3fdc7b
+#12 exporting manifest list sha256:3dbfc25ef3e6f7988b237ded9f304f30374cb80ae9b0afc48b2a10245f3fdc7b 0.0s done
+#12 naming to docker.io/library/ci-cd-demo:latest done
+#12 unpacking to docker.io/library/ci-cd-demo:latest 0.0s done
+#12 DONE 0.3s
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Run Unit Tests)
+[Pipeline] sh
++ docker run --rm ci-cd-demo:latest pytest -q
+.                                                                        [100%]
+1 passed in 0.26s
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Package (Tag Image))
+[Pipeline] sh
++ docker images ci-cd-demo:latest
+REPOSITORY   TAG       IMAGE ID       CREATED         SIZE
+ci-cd-demo   latest    3dbfc25ef3e6   7 minutes ago   238MB
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy with Docker Compose)
+[Pipeline] sh
++ docker-compose -f docker-compose.yml up -d --build
+time="2025-11-13T16:44:44Z" level=warning msg="/var/jenkins_home/workspace/ci-cd-demo-pipeline/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+#0 building with "default" instance using docker driver
+
+#1 [app internal] load build definition from Dockerfile
+#1 transferring dockerfile: 500B 0.0s done
+#1 DONE 0.0s
+
+#2 [app internal] load metadata for docker.io/library/python:3.11-slim
+#2 DONE 0.5s
+
+#3 [app internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [app internal] load build context
+#4 transferring context: 306B 0.0s done
+#4 DONE 0.0s
+
+#5 [app 1/7] FROM docker.io/library/python:3.11-slim@sha256:e4676722fba839e2e5cdb844a52262b43e90e56dbd55b7ad953ee3615ad7534f
+#5 resolve docker.io/library/python:3.11-slim@sha256:e4676722fba839e2e5cdb844a52262b43e90e56dbd55b7ad953ee3615ad7534f 0.1s done
+#5 DONE 0.1s
+
+#6 [app 5/7] RUN pip install --no-cache-dir -r requirements.txt
+#6 CACHED
+
+#7 [app 6/7] COPY app app
+#7 CACHED
+
+#8 [app 2/7] RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [app 3/7] WORKDIR /app
+#9 CACHED
+
+#10 [app 4/7] COPY requirements.txt .
+#10 CACHED
+
+#11 [app 7/7] COPY tests tests
+#11 CACHED
+
+#12 [app] exporting to image
+#12 exporting layers 0.0s done
+#12 exporting manifest sha256:338be3735fe35f7c778b71f0aba3431ba4b3877d3758c596beb36a3b951eb448 0.0s done
+#12 exporting config sha256:28731674e49308d440d238eeed22f7fbfed9230c1a66a53f261ba51087b14419 0.0s done
+#12 exporting attestation manifest sha256:60024e9dcf319a264a1ebf27f10e789329716fc0e8fe8fcaa0358bda3d864a74 0.0s done
+#12 exporting manifest list sha256:b0573a59671f4d87bc55d7c2774129e02770fb905b817d5777a878cb2d55ced7
+#12 exporting manifest list sha256:b0573a59671f4d87bc55d7c2774129e02770fb905b817d5777a878cb2d55ced7 0.0s done
+#12 naming to docker.io/library/ci-cd-demo:latest done
+#12 unpacking to docker.io/library/ci-cd-demo:latest 0.0s done
+#12 DONE 0.2s
+ Network ci-cd-demo-pipeline_default  Creating
+ Network ci-cd-demo-pipeline_default  Created
+ Container ci-cd-demo-app  Creating
+ Container ci-cd-demo-app  Created
+ Container ci-cd-demo-app  Starting
+ Container ci-cd-demo-app  Started
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Health Check)
+[Pipeline] sh
++ chmod +x healthcheck.sh
+[Pipeline] sh
++ ./healthcheck.sh ci-cd-demo-app
+🔍 Checking Docker container 'ci-cd-demo-app' status...
+✅ Container 'ci-cd-demo-app' is running (ID: 36171d960c80).
+🌡  Checking /health endpoint from inside the container...
+{"status":"OK"}
+
+✅ Health endpoint is reachable and returned 2xx.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] echo
+🧹 Cleaning up containers...
+[Pipeline] sh
++ docker-compose -f docker-compose.yml ps
+time="2025-11-13T16:44:48Z" level=warning msg="/var/jenkins_home/workspace/ci-cd-demo-pipeline/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+NAME             IMAGE               COMMAND                SERVICE   CREATED         STATUS                            PORTS
+ci-cd-demo-app   ci-cd-demo:latest   "python -m app.main"   app       2 seconds ago   Up 2 seconds (health: starting)   0.0.0.0:5000->5000/tcp, :::5000->5000/tcp
+[Pipeline] sh
++ docker-compose -f docker-compose.yml logs
+time="2025-11-13T16:44:48Z" level=warning msg="/var/jenkins_home/workspace/ci-cd-demo-pipeline/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+[2Kci-cd-demo-app  |  * Serving Flask app 'app'
+[2Kci-cd-demo-app  |  * Debug mode: off
+[2Kci-cd-demo-app  | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+[2Kci-cd-demo-app  |  * Running on all addresses (0.0.0.0)
+[2Kci-cd-demo-app  |  * Running on http://127.0.0.1:5000
+[2Kci-cd-demo-app  |  * Running on http://172.22.0.2:5000
+[2Kci-cd-demo-app  | [33mPress CTRL+C to quit[0m
+[2Kci-cd-demo-app  | 127.0.0.1 - - [13/Nov/2025 16:44:47] "GET /health HTTP/1.1" 200 -
+[Pipeline] sh
++ docker-compose -f docker-compose.yml down
+time="2025-11-13T16:44:49Z" level=warning msg="/var/jenkins_home/workspace/ci-cd-demo-pipeline/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container ci-cd-demo-app  Stopping
+ Container ci-cd-demo-app  Stopped
+ Container ci-cd-demo-app  Removing
+ Container ci-cd-demo-app  Removed
+ Network ci-cd-demo-pipeline_default  Removing
+ Network ci-cd-demo-pipeline_default  Removed
+[Pipeline] echo
+✅ Pipeline completed successfully: build → test → package → deploy → health OK.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
